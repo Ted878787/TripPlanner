@@ -1,0 +1,316 @@
+openapi: 3.1.0
+info:
+  title: TripPlanner API
+  version: 0.1.0
+  description: 個人自用旅遊行程規劃 API。v1 僅在 tailnet 內提供，不開 Funnel。
+servers:
+  - url: /api
+paths:
+  /healthz:
+    get:
+      operationId: getHealth
+      summary: 健康檢查
+      responses:
+        "200":
+          description: 服務正常
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Health"
+  /trips:
+    get:
+      operationId: listTrips
+      summary: 行程列表
+      responses:
+        "200":
+          description: 行程列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Trip"
+    post:
+      operationId: createTrip
+      summary: 建立行程
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TripInput"
+      responses:
+        "201":
+          description: 已建立
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+  /trips/{tripId}:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+    get:
+      operationId: getTrip
+      summary: 取得行程
+      responses:
+        "200":
+          description: 行程
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+    put:
+      operationId: replaceTrip
+      summary: 整份行程覆寫（樂觀鎖）
+      description: 需帶目前 version；版本不符回 409。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/Trip"
+      responses:
+        "200":
+          description: 更新後行程
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Trip"
+        "409":
+          description: 版本衝突
+  /trips/{tripId}/plan:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+    post:
+      operationId: planTrip
+      summary: 排程或重排
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlanRequest"
+      responses:
+        "200":
+          description: 排程結果
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayPlan"
+        "422":
+          description: 無解，回傳衝突診斷
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConflictReport"
+  /places:
+    get:
+      operationId: listPlaces
+      summary: 景點列表
+      parameters:
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: 景點列表
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Place"
+    post:
+      operationId: createPlace
+      summary: 新增景點
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlaceInput"
+      responses:
+        "201":
+          description: 已建立
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Place"
+components:
+  parameters:
+    TripId:
+      name: tripId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ok]
+    Trip:
+      allOf:
+        - $ref: "#/components/schemas/TripInput"
+        - type: object
+          required: [id, version]
+          properties:
+            id:
+              type: string
+              format: uuid
+            version:
+              type: integer
+              minimum: 1
+    TripInput:
+      type: object
+      required: [name, startDate, endDate, days]
+      properties:
+        name:
+          type: string
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        pace:
+          type: string
+          enum: [relaxed, medium, packed]
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+    TripDay:
+      type: object
+      required: [date, items]
+      properties:
+        id:
+          type: string
+          format: uuid
+        date:
+          type: string
+          format: date
+        startTime:
+          type: string
+          format: time
+        endTime:
+          type: string
+          format: time
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayItem"
+    DayItem:
+      type: object
+      required: [placeId, seq, locked]
+      properties:
+        id:
+          type: string
+          format: uuid
+        placeId:
+          type: string
+          format: uuid
+        seq:
+          type: integer
+          minimum: 0
+        locked:
+          type: boolean
+        plannedStart:
+          type: string
+          format: time
+        plannedEnd:
+          type: string
+          format: time
+    Place:
+      allOf:
+        - $ref: "#/components/schemas/PlaceInput"
+        - type: object
+          required: [id]
+          properties:
+            id:
+              type: string
+              format: uuid
+    PlaceInput:
+      type: object
+      required: [city, name, suggestedStayMinutes]
+      properties:
+        city:
+          type: string
+        name:
+          type: string
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        suggestedStayMinutes:
+          type: integer
+          minimum: 1
+        openingHours:
+          type: object
+          additionalProperties: true
+        source:
+          type: string
+        sourceId:
+          type: string
+    PlanRequest:
+      type: object
+      required: [mode]
+      properties:
+        mode:
+          type: string
+          enum: [strict, relaxed]
+        lockedPlaceIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    DayPlan:
+      type: object
+      required: [tripId, days, unplanned]
+      properties:
+        tripId:
+          type: string
+          format: uuid
+        days:
+          type: array
+          items:
+            $ref: "#/components/schemas/TripDay"
+        unplanned:
+          type: array
+          items:
+            type: string
+            format: uuid
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conflict"
+    Conflict:
+      type: object
+      required: [day, kind, message]
+      properties:
+        day:
+          type: string
+          format: date
+        kind:
+          type: string
+          enum: [time_budget, opening_hours, travel_distance, unscheduled]
+        message:
+          type: string
+        suggestion:
+          type: string
+    ConflictReport:
+      type: object
+      required: [conflicts]
+      properties:
+        conflicts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conflict"
