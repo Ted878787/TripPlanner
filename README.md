@@ -50,9 +50,9 @@ npm run check
 npm run build
 ```
 
-## CI
+## 部署
 
-每個 PR 跑：API lint／test、前端 check／build、OpenAPI 型別是否過期、Compose 起棧並確認 `/api/healthz` 與 migration 建表。
+部署由 home server 上的 agent 負責，本 repo 不配置 CI。Compose 檔案與環境範本已備妥；部署前請確認 `.env` 的密碼、Tailscale 設定與備份路徑。
 
 ## 決策
 
