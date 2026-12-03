@@ -48,7 +48,14 @@ def test_place_crud_and_source_deduplication(client):
         "lat": 34.66,
         "lon": 135.50,
         "suggestedStayMinutes": 60,
-        "openingHours": {"allDay": True, "open": None, "close": None},
+        "openingHours": {
+            "tz": "Asia/Tokyo",
+            "allDay": True,
+            "open": None,
+            "close": None,
+            "closedWeekdays": ["mon"],
+            "closedDates": ["01-01"],
+        },
         "source": "test",
         "sourceId": city,
     }
@@ -62,11 +69,33 @@ def test_place_crud_and_source_deduplication(client):
     path = f"/places/{place['id']}"
     assert client.get(path).json() == place
     assert_problem(client.patch(path, json={"archived": None}), 422, "invalid_request")
-    assert_problem(client.patch(path, json={"lat": 91}), 422, "invalid_request")
+    assert_problem(client.patch(path, json={"lat": 91, "lon": 135}), 422, "invalid_request")
+    assert_problem(client.patch(path, json={"lat": 34}), 422, "invalid_request")
+    assert_problem(client.patch(path, json={"lon": 135}), 422, "invalid_request")
+    assert_problem(client.post("/places", json={**payload, "lon": None}), 422, "invalid_request")
 
-    response = client.patch(path, json={"archived": True, "priority": 1})
+    hours = {**payload["openingHours"], "allDay": False, "open": "09:00", "close": "24:00"}
+    for invalid in (
+        {key: value for key, value in hours.items() if key != "closedWeekdays"},
+        {key: value for key, value in hours.items() if key != "closedDates"},
+        {**hours, "closedWeekdays": ["monday"]},
+        {**hours, "closedDates": ["02-30"]},
+        {**hours, "open": "09:00:00"},
+        {**hours, "allDay": True},
+        {**hours, "close": "08:00"},
+        {**hours, "tz": "Asia/Unknown"},
+        {**hours, "weeklyOverrides": {}},
+    ):
+        assert_problem(client.patch(path, json={"openingHours": invalid}), 422, "invalid_request")
+    assert client.get(path).json() == place
+
+    response = client.patch(
+        path, json={"archived": True, "priority": 1, "lat": 34, "lon": 135, "openingHours": hours}
+    )
     assert response.status_code == 200
     assert response.json()["priority"] == 1
+    assert response.json()["lat"] == 34 and response.json()["lon"] == 135
+    assert response.json()["openingHours"] == hours
     assert client.get("/places", params={"city": city}).json() == []
     filters = {"city": city, "district": payload["district"], "includeArchived": True}
     assert client.get("/places", params=filters).json() == [response.json()]
@@ -78,7 +107,8 @@ def test_trip_dates_and_places_in_use_are_preserved(client):
     trip = create_trip(client)
     assert trip["version"] == 1 and trip["pace"] == "medium"
     assert [day["date"] for day in trip["days"]] == ["2027-01-01", "2027-01-02", "2027-01-03"]
-    assert trip["days"][0]["startTime"] == "09:00:00"
+    assert trip["days"][0]["startTime"] == "09:00"
+    assert trip["days"][0]["endTime"] == "20:00"
     assert all(day["items"] == [] for day in trip["days"])
 
     place = client.post(
@@ -87,7 +117,7 @@ def test_trip_dates_and_places_in_use_are_preserved(client):
     with psycopg.connect(TEST_DATABASE_URL) as db:
         db.execute(
             """INSERT INTO day_item (trip_id, day_id, place_id, seq, planned_start, locked)
-               VALUES (%s, %s, %s, 0, '10:00', true)""",
+               VALUES (%s, %s, %s, 0, '10:00:59', true)""",
             (trip["id"], trip["days"][1]["id"], place["id"]),
         )
 
@@ -96,7 +126,7 @@ def test_trip_dates_and_places_in_use_are_preserved(client):
     assert_problem(client.delete(place_path), 409, "place_in_use")
     item = client.get(trip_path).json()["days"][1]["items"][0]
     assert item["place"] == {"id": place["id"], "city": "大阪", "name": "景點"}
-    assert item["plannedStart"] == "10:00:00" and item["locked"] is True
+    assert item["plannedStart"] == "10:00" and item["locked"] is True
     assert "plannedEnd" not in item
 
     response = client.patch(trip_path, json={"version": 1, "startDate": "2027-01-03"})
@@ -125,6 +155,57 @@ def test_trip_dates_and_places_in_use_are_preserved(client):
     assert client.delete(trip_path, params={"version": 2}).status_code == 204
     assert_problem(client.get(trip_path), 404, "trip_not_found")
     assert client.delete(place_path).status_code == 204
+
+
+def test_trip_exports_preserve_local_times_and_utf8(client):
+    trip = create_trip(client)
+    path = f"/trips/{trip['id']}/export"
+    empty = client.get(path)
+    assert empty.status_code == 200
+    assert empty.headers["content-type"] == "text/calendar; charset=utf-8"
+    assert empty.headers["content-disposition"].endswith('.ics"')
+    assert empty.text.count("BEGIN:VEVENT") == 3
+    assert "SUMMARY:大阪\r\n" in empty.text
+    assert "DTSTART:20270101T090000\r\n" in empty.text
+    empty_text = client.get(path, params={"format": "text"})
+    assert empty_text.status_code == 200
+    assert empty_text.text.count("尚無景點") == 3
+
+    name = "京都・清水寺" * 10 + ",;\\\n夜間參觀"
+    place = client.post(
+        "/places", json={"city": "京都", "name": name, "suggestedStayMinutes": 60}
+    ).json()
+    with psycopg.connect(TEST_DATABASE_URL) as db:
+        db.execute(
+            """INSERT INTO day_item (trip_id, day_id, place_id, seq, planned_start, planned_end)
+               VALUES (%s, %s, %s, 0, '00:10', '01:05'), (%s, %s, %s, 1, NULL, NULL)""",
+            (trip["id"], trip["days"][1]["id"], place["id"]) * 2,
+        )
+
+    calendar = client.get(path, params={"format": "ics"})
+    assert calendar.status_code == 200
+    assert all(len(line) <= 75 for line in calendar.content.split(b"\r\n"))
+    unfolded = calendar.text.replace("\r\n ", "")
+    assert unfolded.endswith("END:VCALENDAR\r\n")
+    assert f"SUMMARY:{'京都・清水寺' * 10}" + r"\,\;\\\n夜間參觀" + "\r\n" in unfolded
+    assert "DTSTART:20270102T001000\r\n" in unfolded
+    assert "DTEND:20270102T010500\r\n" in unfolded
+    assert "DTSTART;VALUE=DATE:20270102\r\n" in unfolded
+
+    plain = client.get(path, params={"format": "text"})
+    assert plain.status_code == 200
+    assert plain.headers["content-type"] == "text/plain; charset=utf-8"
+    assert plain.headers["content-disposition"].endswith('.txt"')
+    assert "2027-01-02  09:00–20:00" in plain.text
+    assert f"00:10–01:05  {name}" in plain.text
+    assert f"未定時  {name}" in plain.text
+    assert_problem(client.get(path, params={"format": "csv"}), 422, "invalid_request")
+
+    for output_format in ("ics", "text"):
+        missing = client.get(f"/trips/{uuid4()}/export", params={"format": output_format})
+        assert_problem(missing, 404, "trip_not_found")
+    assert client.delete(f"/trips/{trip['id']}", params={"version": 1}).status_code == 204
+    assert client.delete(f"/places/{place['id']}").status_code == 204
 
 
 def test_concurrent_trip_edits_cannot_overwrite_each_other(client):

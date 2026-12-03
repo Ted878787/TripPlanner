@@ -1,5 +1,5 @@
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Path, Query, Response
@@ -7,6 +7,7 @@ from fastapi import APIRouter, Path, Query, Response
 from app.database import Database, Db
 from app.models import Trip, TripInput, TripPatch, Version
 from app.problems import ProblemError
+from app.trip_export import export_ics, export_text
 
 router = APIRouter(prefix="/trips")
 
@@ -53,6 +54,35 @@ def list_trips(db: Db):
 @router.get("/{tripId}", response_model=Trip, response_model_exclude_none=True)
 def get_trip(trip_id: TripId, db: Db):
     return trip_details(db, trip_id)
+
+
+@router.get(
+    "/{tripId}/export",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {
+                "text/calendar": {"schema": {"type": "string"}},
+                "text/plain": {"schema": {"type": "string"}},
+            },
+        },
+    },
+)
+def export_trip(
+    trip_id: TripId,
+    db: Db,
+    output_format: Annotated[Literal["ics", "text"], Query(alias="format")] = "ics",
+) -> Response:
+    trip = Trip.model_validate(trip_details(db, trip_id))
+    if output_format == "ics":
+        content, media_type, extension = export_ics(trip), "text/calendar", "ics"
+    else:
+        content, media_type, extension = export_text(trip), "text/plain", "txt"
+    return Response(
+        content,
+        media_type=media_type,
+        headers={"Content-Disposition": f'attachment; filename="trip-{trip.id}.{extension}"'},
+    )
 
 
 @router.post("", status_code=201, response_model=Trip, response_model_exclude_none=True)

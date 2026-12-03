@@ -143,7 +143,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** 匯出行程 */
+        /**
+         * 匯出行程
+         * @description 以 UTF-8 下載。ICS 使用行程當地時刻，未定時的景點以日期匯出。
+         */
         get: operations["exportTrip"];
         put?: never;
         post?: never;
@@ -258,7 +261,7 @@ export interface components {
             /** @enum {string} */
             pace?: "relaxed" | "medium" | "packed";
         };
-        /** @description 行程當地時刻，無時區。 */
+        /** @description 行程當地時刻，格式 HH:mm，無時區。 */
         LocalTime: string;
         TripDay: {
             /** Format: uuid */
@@ -348,6 +351,18 @@ export interface components {
         VersionAck: {
             version: number;
         };
+        /** @description 非全天營業時，close 必須晚於 open。24:00 只可用作 close。 */
+        OpeningHours: {
+            /** @description IANA 時區名稱，例如 Asia/Tokyo。 */
+            tz?: string | null;
+            allDay: boolean;
+            open: components["schemas"]["LocalTime"] | null;
+            close: components["schemas"]["LocalTime"] | "24:00" | null;
+            closedWeekdays: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+            closedDates: string[];
+            note?: string | null;
+        };
+        /** @description lat 與 lon 必須同時提供，或同時省略。 */
         PlaceInput: {
             city: string;
             district?: string;
@@ -359,9 +374,7 @@ export interface components {
             suggestedStayMinutes: number;
             /** @default 2 */
             priority: number;
-            openingHours?: {
-                [key: string]: unknown;
-            };
+            openingHours?: components["schemas"]["OpeningHours"];
             source?: string;
             sourceId?: string;
         };
@@ -374,6 +387,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description 更新座標時須同時提供 lat 與 lon。 */
         PlacePatch: {
             city?: string;
             district?: string;
@@ -384,9 +398,7 @@ export interface components {
             lon?: number;
             suggestedStayMinutes?: number;
             priority?: number;
-            openingHours?: {
-                [key: string]: unknown;
-            };
+            openingHours?: components["schemas"]["OpeningHours"];
             archived?: boolean;
         };
         Problem: {
@@ -697,6 +709,7 @@ export interface operations {
             /** @description 匯出檔 */
             200: {
                 headers: {
+                    "Content-Disposition"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -705,6 +718,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     deleteDayItem: {

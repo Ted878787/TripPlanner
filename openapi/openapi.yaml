@@ -204,6 +204,7 @@ paths:
     get:
       operationId: exportTrip
       summary: 匯出行程
+      description: 以 UTF-8 下載。ICS 使用行程當地時刻，未定時的景點以日期匯出。
       parameters:
         - name: format
           in: query
@@ -215,6 +216,10 @@ paths:
       responses:
         "200":
           description: 匯出檔
+          headers:
+            Content-Disposition:
+              schema:
+                type: string
           content:
             text/calendar:
               schema:
@@ -224,6 +229,8 @@ paths:
                 type: string
         "404":
           $ref: "#/components/responses/NotFound"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
 
   /day-items/{itemId}:
     parameters:
@@ -514,8 +521,8 @@ components:
 
     LocalTime:
       type: string
-      description: 行程當地時刻，無時區。
-      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9](?::[0-5][0-9](?:\.[0-9]{1,6})?)?$'
+      description: 行程當地時刻，格式 HH:mm，無時區。
+      pattern: '^(?:[01][0-9]|2[0-3]):[0-5][0-9]$'
 
     TripDay:
       type: object
@@ -720,9 +727,63 @@ components:
           type: integer
           minimum: 1
 
+    OpeningHours:
+      type: object
+      additionalProperties: false
+      required: [allDay, open, close, closedWeekdays, closedDates]
+      description: 非全天營業時，close 必須晚於 open。24:00 只可用作 close。
+      properties:
+        tz:
+          type: [string, "null"]
+          description: IANA 時區名稱，例如 Asia/Tokyo。
+        allDay:
+          type: boolean
+        open:
+          anyOf:
+            - $ref: "#/components/schemas/LocalTime"
+            - type: "null"
+        close:
+          anyOf:
+            - $ref: "#/components/schemas/LocalTime"
+            - const: "24:00"
+            - type: "null"
+        closedWeekdays:
+          type: array
+          items:
+            type: string
+            enum: [mon, tue, wed, thu, fri, sat, sun]
+        closedDates:
+          type: array
+          items:
+            type: string
+            pattern: '^[0-9]{2}-[0-9]{2}$'
+            description: 每年公休的有效月日，格式 MM-DD。
+        note:
+          type: [string, "null"]
+      if:
+        properties:
+          allDay:
+            const: true
+      then:
+        properties:
+          open:
+            type: "null"
+          close:
+            type: "null"
+      else:
+        properties:
+          open:
+            type: string
+          close:
+            type: string
+
     PlaceInput:
       type: object
+      description: lat 與 lon 必須同時提供，或同時省略。
       required: [city, name, suggestedStayMinutes]
+      dependentRequired:
+        lat: [lon]
+        lon: [lat]
       properties:
         city:
           type: string
@@ -752,8 +813,7 @@ components:
           maximum: 3
           default: 2
         openingHours:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/OpeningHours"
         source:
           type: string
         sourceId:
@@ -779,6 +839,10 @@ components:
 
     PlacePatch:
       type: object
+      description: 更新座標時須同時提供 lat 與 lon。
+      dependentRequired:
+        lat: [lon]
+        lon: [lat]
       properties:
         city:
           type: string
@@ -807,8 +871,7 @@ components:
           minimum: 1
           maximum: 3
         openingHours:
-          type: object
-          additionalProperties: true
+          $ref: "#/components/schemas/OpeningHours"
         archived:
           type: boolean
 

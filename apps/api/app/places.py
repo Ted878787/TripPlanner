@@ -98,7 +98,11 @@ def delete_place(place_id: PlaceId, db: Db) -> Response:
 
 
 def place_values(body: PlaceInput | PlacePatch, *, exclude_unset: bool = False):
-    values = body.model_dump(by_alias=False, exclude_unset=exclude_unset)
-    if values.get("opening_hours") is not None:
-        values["opening_hours"] = Jsonb(values["opening_hours"])
+    values = body.model_dump(by_alias=False, exclude_unset=exclude_unset, exclude={"opening_hours"})
+    if body.opening_hours is not None:
+        values["opening_hours"] = Jsonb(
+            body.opening_hours.model_dump(by_alias=True, exclude_unset=True)
+        )
+    elif not exclude_unset:
+        values["opening_hours"] = None
     return values
