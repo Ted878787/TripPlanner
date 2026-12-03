@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: TripPlanner API
-  version: 0.1.0
+  version: 0.2.0
   description: 個人自用旅遊行程規劃 API。v1 僅在 tailnet 內提供，不開 Funnel。
 servers:
   - url: /api
@@ -17,6 +17,7 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+
   /trips:
     get:
       operationId: listTrips
@@ -33,6 +34,7 @@ paths:
     post:
       operationId: createTrip
       summary: 建立行程
+      description: 伺服器依 startDate 到 endDate 建立每日的 trip_day。
       requestBody:
         required: true
         content:
@@ -46,6 +48,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
   /trips/{tripId}:
     parameters:
       - $ref: "#/components/parameters/TripId"
@@ -59,16 +64,18 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
-    put:
-      operationId: replaceTrip
-      summary: 整份行程覆寫（樂觀鎖）
-      description: 需帶目前 version；版本不符回 409。
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updateTrip
+      summary: 更新行程基本資料（樂觀鎖）
+      description: 只改帶入的欄位；需帶目前 version，版本不符回 409。
       requestBody:
         required: true
         content:
           application/json:
             schema:
-              $ref: "#/components/schemas/Trip"
+              $ref: "#/components/schemas/TripPatch"
       responses:
         "200":
           description: 更新後行程
@@ -76,14 +83,76 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Trip"
+        "404":
+          $ref: "#/components/responses/NotFound"
         "409":
-          description: 版本衝突
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
+  /trips/{tripId}/days/{dayDate}/items:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+      - $ref: "#/components/parameters/DayDate"
+    post:
+      operationId: createDayItem
+      summary: 在指定日期加入景點
+      description: position 省略時排到當日最後；伺服器在同一交易內重編 seq。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DayItemCreate"
+      responses:
+        "201":
+          description: 已加入
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayItemResult"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
+  /trips/{tripId}/days/{dayDate}/order:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+      - $ref: "#/components/parameters/DayDate"
+    patch:
+      operationId: reorderDay
+      summary: 一次送出當日完整順序
+      description: itemIds 必須恰好是該日所有 item，伺服器在同一交易內重編 seq。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DayOrder"
+      responses:
+        "200":
+          description: 重排後的當日行程
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayResult"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
   /trips/{tripId}/plan:
     parameters:
       - $ref: "#/components/parameters/TripId"
     post:
       operationId: planTrip
       summary: 排程或重排
+      description: 鎖定狀態以 day_item.locked 為唯一來源，不從 request 傳入。
       requestBody:
         required: true
         content:
@@ -97,12 +166,92 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/DayPlan"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "422":
           description: 無解，回傳衝突診斷
           content:
             application/json:
               schema:
                 $ref: "#/components/schemas/ConflictReport"
+
+  /trips/{tripId}/export:
+    parameters:
+      - $ref: "#/components/parameters/TripId"
+    get:
+      operationId: exportTrip
+      summary: 匯出行程
+      parameters:
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [ics, text]
+            default: ics
+      responses:
+        "200":
+          description: 匯出檔
+          content:
+            text/calendar:
+              schema:
+                type: string
+            text/plain:
+              schema:
+                type: string
+        "404":
+          $ref: "#/components/responses/NotFound"
+
+  /day-items/{itemId}:
+    parameters:
+      - $ref: "#/components/parameters/DayItemId"
+    patch:
+      operationId: updateDayItem
+      summary: 移動、換天或鎖定單一景點
+      description: 換天時帶 dayDate；同日換位時帶 position。伺服器在同一交易內重編 seq。
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DayItemPatch"
+      responses:
+        "200":
+          description: 更新後的項目
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DayItemResult"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+    delete:
+      operationId: deleteDayItem
+      summary: 移除景點
+      parameters:
+        - name: version
+          in: query
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+      responses:
+        "200":
+          description: 已移除，回傳新版本
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VersionAck"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
+
   /places:
     get:
       operationId: listPlaces
@@ -113,6 +262,17 @@ paths:
           required: false
           schema:
             type: string
+        - name: district
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: includeArchived
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
       responses:
         "200":
           description: 景點列表
@@ -138,6 +298,72 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Place"
+        "409":
+          description: source 與 sourceId 重複
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+
+  /places/{placeId}:
+    parameters:
+      - $ref: "#/components/parameters/PlaceId"
+    get:
+      operationId: getPlace
+      summary: 取得景點
+      responses:
+        "200":
+          description: 景點
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Place"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    patch:
+      operationId: updatePlace
+      summary: 更新景點
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlacePatch"
+      responses:
+        "200":
+          description: 更新後景點
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Place"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: source 與 sourceId 重複
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
+    delete:
+      operationId: deletePlace
+      summary: 刪除景點
+      description: 已被行程使用時回 409，改用 PATCH archived=true。
+      responses:
+        "204":
+          description: 已刪除
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: 景點仍被行程使用
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
 components:
   parameters:
     TripId:
@@ -147,6 +373,48 @@ components:
       schema:
         type: string
         format: uuid
+    DayDate:
+      name: dayDate
+      in: path
+      required: true
+      schema:
+        type: string
+        format: date
+    DayItemId:
+      name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    PlaceId:
+      name: placeId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+
+  responses:
+    NotFound:
+      description: 找不到資源
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+    Conflict:
+      description: 版本衝突
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/VersionConflict"
+    UnprocessableEntity:
+      description: 請求內容不合法
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+
   schemas:
     Health:
       type: object
@@ -155,24 +423,14 @@ components:
         status:
           type: string
           enum: [ok]
-    Trip:
-      allOf:
-        - $ref: "#/components/schemas/TripInput"
-        - type: object
-          required: [id, version]
-          properties:
-            id:
-              type: string
-              format: uuid
-            version:
-              type: integer
-              minimum: 1
+
     TripInput:
       type: object
-      required: [name, startDate, endDate, days]
+      required: [name, startDate, endDate]
       properties:
         name:
           type: string
+          minLength: 1
         startDate:
           type: string
           format: date
@@ -182,13 +440,54 @@ components:
         pace:
           type: string
           enum: [relaxed, medium, packed]
-        days:
-          type: array
-          items:
-            $ref: "#/components/schemas/TripDay"
+          default: medium
+
+    Trip:
+      allOf:
+        - $ref: "#/components/schemas/TripInput"
+        - type: object
+          required: [id, version, days, createdAt, updatedAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            version:
+              type: integer
+              minimum: 1
+            days:
+              type: array
+              items:
+                $ref: "#/components/schemas/TripDay"
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    TripPatch:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        name:
+          type: string
+          minLength: 1
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+        pace:
+          type: string
+          enum: [relaxed, medium, packed]
+
     TripDay:
       type: object
-      required: [date, items]
+      required: [id, date, startTime, endTime, items]
       properties:
         id:
           type: string
@@ -206,9 +505,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/DayItem"
+
     DayItem:
       type: object
-      required: [placeId, seq, locked]
+      required: [id, placeId, seq, locked, place]
       properties:
         id:
           type: string
@@ -216,6 +516,8 @@ components:
         placeId:
           type: string
           format: uuid
+        place:
+          $ref: "#/components/schemas/PlaceSummary"
         seq:
           type: integer
           minimum: 0
@@ -227,39 +529,73 @@ components:
         plannedEnd:
           type: string
           format: time
-    Place:
-      allOf:
-        - $ref: "#/components/schemas/PlaceInput"
-        - type: object
-          required: [id]
-          properties:
-            id:
-              type: string
-              format: uuid
-    PlaceInput:
+
+    PlaceSummary:
       type: object
-      required: [city, name, suggestedStayMinutes]
+      required: [id, name, city]
       properties:
-        city:
+        id:
           type: string
+          format: uuid
         name:
           type: string
-        lat:
-          type: number
-          format: double
-        lon:
-          type: number
-          format: double
-        suggestedStayMinutes:
+        city:
+          type: string
+        district:
+          type: string
+
+    DayItemCreate:
+      type: object
+      required: [version, placeId]
+      properties:
+        version:
           type: integer
           minimum: 1
-        openingHours:
-          type: object
-          additionalProperties: true
-        source:
+        placeId:
           type: string
-        sourceId:
+          format: uuid
+        position:
+          type: integer
+          minimum: 0
+        locked:
+          type: boolean
+          default: false
+
+    DayItemPatch:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        dayDate:
           type: string
+          format: date
+        position:
+          type: integer
+          minimum: 0
+        locked:
+          type: boolean
+        plannedStart:
+          type: string
+          format: time
+        plannedEnd:
+          type: string
+          format: time
+
+    DayOrder:
+      type: object
+      required: [version, itemIds]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        itemIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+
     PlanRequest:
       type: object
       required: [mode]
@@ -267,18 +603,17 @@ components:
         mode:
           type: string
           enum: [strict, relaxed]
-        lockedPlaceIds:
-          type: array
-          items:
-            type: string
-            format: uuid
+
     DayPlan:
       type: object
-      required: [tripId, days, unplanned]
+      required: [tripId, version, days, unplanned, conflicts]
       properties:
         tripId:
           type: string
           format: uuid
+        version:
+          type: integer
+          minimum: 1
         days:
           type: array
           items:
@@ -292,9 +627,10 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Conflict"
+
     Conflict:
       type: object
-      required: [day, kind, message]
+      required: [kind, message]
       properties:
         day:
           type: string
@@ -306,6 +642,18 @@ components:
           type: string
         suggestion:
           type: string
+        dayItemId:
+          type: string
+          format: uuid
+        placeIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        deficitMinutes:
+          type: integer
+          minimum: 0
+
     ConflictReport:
       type: object
       required: [conflicts]
@@ -314,3 +662,141 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/Conflict"
+
+    DayItemResult:
+      type: object
+      required: [version, dayDate, item]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        dayDate:
+          type: string
+          format: date
+        item:
+          $ref: "#/components/schemas/DayItem"
+
+    DayResult:
+      type: object
+      required: [version, day]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+        day:
+          $ref: "#/components/schemas/TripDay"
+
+    VersionAck:
+      type: object
+      required: [version]
+      properties:
+        version:
+          type: integer
+          minimum: 1
+
+    PlaceInput:
+      type: object
+      required: [city, name, suggestedStayMinutes]
+      properties:
+        city:
+          type: string
+          minLength: 1
+        district:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        suggestedStayMinutes:
+          type: integer
+          minimum: 1
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 3
+          default: 2
+        openingHours:
+          type: object
+          additionalProperties: true
+        source:
+          type: string
+        sourceId:
+          type: string
+
+    Place:
+      allOf:
+        - $ref: "#/components/schemas/PlaceInput"
+        - type: object
+          required: [id, archived, createdAt, updatedAt]
+          properties:
+            id:
+              type: string
+              format: uuid
+            archived:
+              type: boolean
+            createdAt:
+              type: string
+              format: date-time
+            updatedAt:
+              type: string
+              format: date-time
+
+    PlacePatch:
+      type: object
+      properties:
+        city:
+          type: string
+          minLength: 1
+        district:
+          type: string
+        name:
+          type: string
+          minLength: 1
+        lat:
+          type: number
+          format: double
+        lon:
+          type: number
+          format: double
+        suggestedStayMinutes:
+          type: integer
+          minimum: 1
+        priority:
+          type: integer
+          minimum: 1
+          maximum: 3
+        openingHours:
+          type: object
+          additionalProperties: true
+        archived:
+          type: boolean
+
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type:
+          type: string
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+
+    VersionConflict:
+      allOf:
+        - $ref: "#/components/schemas/Problem"
+        - type: object
+          required: [currentVersion]
+          properties:
+            currentVersion:
+              type: integer
+              minimum: 1

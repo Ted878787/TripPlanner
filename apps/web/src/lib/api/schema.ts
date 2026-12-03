@@ -31,7 +31,10 @@ export interface paths {
         /** 行程列表 */
         get: operations["listTrips"];
         put?: never;
-        /** 建立行程 */
+        /**
+         * 建立行程
+         * @description 伺服器依 startDate 到 endDate 建立每日的 trip_day。
+         */
         post: operations["createTrip"];
         delete?: never;
         options?: never;
@@ -50,16 +53,62 @@ export interface paths {
         };
         /** 取得行程 */
         get: operations["getTrip"];
-        /**
-         * 整份行程覆寫（樂觀鎖）
-         * @description 需帶目前 version；版本不符回 409。
-         */
-        put: operations["replaceTrip"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
+        /**
+         * 更新行程基本資料（樂觀鎖）
+         * @description 只改帶入的欄位；需帶目前 version，版本不符回 409。
+         */
+        patch: operations["updateTrip"];
+        trace?: never;
+    };
+    "/trips/{tripId}/days/{dayDate}/items": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+                dayDate: components["parameters"]["DayDate"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 在指定日期加入景點
+         * @description position 省略時排到當日最後；伺服器在同一交易內重編 seq。
+         */
+        post: operations["createDayItem"];
+        delete?: never;
+        options?: never;
+        head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/trips/{tripId}/days/{dayDate}/order": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+                dayDate: components["parameters"]["DayDate"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 一次送出當日完整順序
+         * @description itemIds 必須恰好是該日所有 item，伺服器在同一交易內重編 seq。
+         */
+        patch: operations["reorderDay"];
         trace?: never;
     };
     "/trips/{tripId}/plan": {
@@ -73,12 +122,57 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** 排程或重排 */
+        /**
+         * 排程或重排
+         * @description 鎖定狀態以 day_item.locked 為唯一來源，不從 request 傳入。
+         */
         post: operations["planTrip"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/trips/{tripId}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+            };
+            cookie?: never;
+        };
+        /** 匯出行程 */
+        get: operations["exportTrip"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/day-items/{itemId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: components["parameters"]["DayItemId"];
+            };
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** 移除景點 */
+        delete: operations["deleteDayItem"];
+        options?: never;
+        head?: never;
+        /**
+         * 移動、換天或鎖定單一景點
+         * @description 換天時帶 dayDate；同日換位時帶 position。伺服器在同一交易內重編 seq。
+         */
+        patch: operations["updateDayItem"];
         trace?: never;
     };
     "/places": {
@@ -99,6 +193,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/places/{placeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placeId: components["parameters"]["PlaceId"];
+            };
+            cookie?: never;
+        };
+        /** 取得景點 */
+        get: operations["getPlace"];
+        put?: never;
+        post?: never;
+        /**
+         * 刪除景點
+         * @description 已被行程使用時回 409，改用 PATCH archived=true。
+         */
+        delete: operations["deletePlace"];
+        options?: never;
+        head?: never;
+        /** 更新景點 */
+        patch: operations["updatePlace"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -107,37 +225,55 @@ export interface components {
             /** @enum {string} */
             status: "ok";
         };
-        Trip: components["schemas"]["TripInput"] & {
-            /** Format: uuid */
-            id: string;
-            version: number;
-        };
         TripInput: {
             name: string;
             /** Format: date */
             startDate: string;
             /** Format: date */
             endDate: string;
+            /**
+             * @default medium
+             * @enum {string}
+             */
+            pace: "relaxed" | "medium" | "packed";
+        };
+        Trip: components["schemas"]["TripInput"] & {
+            /** Format: uuid */
+            id: string;
+            version: number;
+            days: components["schemas"]["TripDay"][];
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
+        };
+        TripPatch: {
+            version: number;
+            name?: string;
+            /** Format: date */
+            startDate?: string;
+            /** Format: date */
+            endDate?: string;
             /** @enum {string} */
             pace?: "relaxed" | "medium" | "packed";
-            days: components["schemas"]["TripDay"][];
         };
         TripDay: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: date */
             date: string;
             /** Format: time */
-            startTime?: string;
+            startTime: string;
             /** Format: time */
-            endTime?: string;
+            endTime: string;
             items: components["schemas"]["DayItem"][];
         };
         DayItem: {
             /** Format: uuid */
-            id?: string;
+            id: string;
             /** Format: uuid */
             placeId: string;
+            place: components["schemas"]["PlaceSummary"];
             seq: number;
             locked: boolean;
             /** Format: time */
@@ -145,51 +281,162 @@ export interface components {
             /** Format: time */
             plannedEnd?: string;
         };
-        Place: components["schemas"]["PlaceInput"] & {
+        PlaceSummary: {
             /** Format: uuid */
             id: string;
+            name: string;
+            city: string;
+            district?: string;
+        };
+        DayItemCreate: {
+            version: number;
+            /** Format: uuid */
+            placeId: string;
+            position?: number;
+            /** @default false */
+            locked: boolean;
+        };
+        DayItemPatch: {
+            version: number;
+            /** Format: date */
+            dayDate?: string;
+            position?: number;
+            locked?: boolean;
+            /** Format: time */
+            plannedStart?: string;
+            /** Format: time */
+            plannedEnd?: string;
+        };
+        DayOrder: {
+            version: number;
+            itemIds: string[];
+        };
+        PlanRequest: {
+            /** @enum {string} */
+            mode: "strict" | "relaxed";
+        };
+        DayPlan: {
+            /** Format: uuid */
+            tripId: string;
+            version: number;
+            days: components["schemas"]["TripDay"][];
+            unplanned: string[];
+            conflicts: components["schemas"]["Conflict"][];
+        };
+        Conflict: {
+            /** Format: date */
+            day?: string;
+            /** @enum {string} */
+            kind: "time_budget" | "opening_hours" | "travel_distance" | "unscheduled";
+            message: string;
+            suggestion?: string;
+            /** Format: uuid */
+            dayItemId?: string;
+            placeIds?: string[];
+            deficitMinutes?: number;
+        };
+        ConflictReport: {
+            conflicts: components["schemas"]["Conflict"][];
+        };
+        DayItemResult: {
+            version: number;
+            /** Format: date */
+            dayDate: string;
+            item: components["schemas"]["DayItem"];
+        };
+        DayResult: {
+            version: number;
+            day: components["schemas"]["TripDay"];
+        };
+        VersionAck: {
+            version: number;
         };
         PlaceInput: {
             city: string;
+            district?: string;
             name: string;
             /** Format: double */
             lat?: number;
             /** Format: double */
             lon?: number;
             suggestedStayMinutes: number;
+            /** @default 2 */
+            priority: number;
             openingHours?: {
                 [key: string]: unknown;
             };
             source?: string;
             sourceId?: string;
         };
-        PlanRequest: {
-            /** @enum {string} */
-            mode: "strict" | "relaxed";
-            lockedPlaceIds?: string[];
-        };
-        DayPlan: {
+        Place: components["schemas"]["PlaceInput"] & {
             /** Format: uuid */
-            tripId: string;
-            days: components["schemas"]["TripDay"][];
-            unplanned: string[];
-            conflicts?: components["schemas"]["Conflict"][];
+            id: string;
+            archived: boolean;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            updatedAt: string;
         };
-        Conflict: {
-            /** Format: date */
-            day: string;
-            /** @enum {string} */
-            kind: "time_budget" | "opening_hours" | "travel_distance" | "unscheduled";
-            message: string;
-            suggestion?: string;
+        PlacePatch: {
+            city?: string;
+            district?: string;
+            name?: string;
+            /** Format: double */
+            lat?: number;
+            /** Format: double */
+            lon?: number;
+            suggestedStayMinutes?: number;
+            priority?: number;
+            openingHours?: {
+                [key: string]: unknown;
+            };
+            archived?: boolean;
         };
-        ConflictReport: {
-            conflicts: components["schemas"]["Conflict"][];
+        Problem: {
+            type?: string;
+            title: string;
+            status: number;
+            detail?: string;
+            instance?: string;
+        };
+        VersionConflict: components["schemas"]["Problem"] & {
+            currentVersion: number;
         };
     };
-    responses: never;
+    responses: {
+        /** @description 找不到資源 */
+        NotFound: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+        /** @description 版本衝突 */
+        Conflict: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["VersionConflict"];
+            };
+        };
+        /** @description 請求內容不合法 */
+        UnprocessableEntity: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/problem+json": components["schemas"]["Problem"];
+            };
+        };
+    };
     parameters: {
         TripId: string;
+        DayDate: string;
+        DayItemId: string;
+        PlaceId: string;
     };
     requestBodies: never;
     headers: never;
@@ -259,6 +506,7 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     getTrip: {
@@ -281,9 +529,10 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
+            404: components["responses"]["NotFound"];
         };
     };
-    replaceTrip: {
+    updateTrip: {
         parameters: {
             query?: never;
             header?: never;
@@ -294,7 +543,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Trip"];
+                "application/json": components["schemas"]["TripPatch"];
             };
         };
         responses: {
@@ -307,13 +556,69 @@ export interface operations {
                     "application/json": components["schemas"]["Trip"];
                 };
             };
-            /** @description 版本衝突 */
-            409: {
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    createDayItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+                dayDate: components["parameters"]["DayDate"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayItemCreate"];
+            };
+        };
+        responses: {
+            /** @description 已加入 */
+            201: {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["DayItemResult"];
+                };
             };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    reorderDay: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+                dayDate: components["parameters"]["DayDate"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayOrder"];
+            };
+        };
+        responses: {
+            /** @description 重排後的當日行程 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     planTrip: {
@@ -340,6 +645,8 @@ export interface operations {
                     "application/json": components["schemas"]["DayPlan"];
                 };
             };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
             /** @description 無解，回傳衝突診斷 */
             422: {
                 headers: {
@@ -351,10 +658,93 @@ export interface operations {
             };
         };
     };
+    exportTrip: {
+        parameters: {
+            query?: {
+                format?: "ics" | "text";
+            };
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 匯出檔 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/calendar": string;
+                    "text/plain": string;
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deleteDayItem: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                itemId: components["parameters"]["DayItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已移除，回傳新版本 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VersionAck"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    updateDayItem: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                itemId: components["parameters"]["DayItemId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DayItemPatch"];
+            };
+        };
+        responses: {
+            /** @description 更新後的項目 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayItemResult"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
     listPlaces: {
         parameters: {
             query?: {
                 city?: string;
+                district?: string;
+                includeArchived?: boolean;
             };
             header?: never;
             path?: never;
@@ -395,6 +785,106 @@ export interface operations {
                     "application/json": components["schemas"]["Place"];
                 };
             };
+            /** @description source 與 sourceId 重複 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    getPlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placeId: components["parameters"]["PlaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 景點 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+        };
+    };
+    deletePlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placeId: components["parameters"]["PlaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已刪除 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            /** @description 景點仍被行程使用 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+        };
+    };
+    updatePlace: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                placeId: components["parameters"]["PlaceId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PlacePatch"];
+            };
+        };
+        responses: {
+            /** @description 更新後景點 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Place"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            /** @description source 與 sourceId 重複 */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Problem"];
+                };
+            };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
 }

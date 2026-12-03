@@ -7,9 +7,22 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:-tripplanner}
       POSTGRES_USER: ${POSTGRES_USER:-tripplanner}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/compose/.env}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - max_connections=30
+      - -c
+      - work_mem=8MB
+      - -c
+      - shared_preload_libraries=pg_stat_statements
+      - -c
+      - pg_stat_statements.track=all
+      - -c
+      - log_min_duration_statement=200
     volumes:
       - db_data:/var/lib/postgresql/data
-      - ../../db/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
@@ -18,14 +31,27 @@ services:
     mem_limit: 2g
     restart: unless-stopped
 
+  migrate:
+    image: postgres:16-alpine
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-tripplanner}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tripplanner}
+    volumes:
+      - ../../db/migrations:/migrations:ro
+      - ../../db/run-migrations.sh:/run-migrations.sh:ro
+    command: ["/bin/sh", "/run-migrations.sh"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
   api:
     build:
       context: ../../apps/api
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-tripplanner}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-tripplanner}
     depends_on:
-      db:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     mem_limit: 512m
     restart: unless-stopped
     healthcheck:

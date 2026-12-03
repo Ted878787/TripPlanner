@@ -13,6 +13,8 @@
 變更：
 
 - migration forward-only，已合併的檔案不修改。
+- `db/run-migrations.sh` 在部署時以一次性 `migrate` 服務執行，成功後 API 才啟動；不再依賴 `docker-entrypoint-initdb.d`。
+- 每個 migration 與 `schema_migrations` 紀錄同交易；已套用檔案內容變動即中止。
 - 破壞性變更採 expand/contract，回滾＝部署前一版程式。
 - schema 變更由 DBA 審，PR 需附變更影響與資料處理方式。
 
@@ -24,9 +26,9 @@
 
 資源：
 
-- `db` 容器上限 2 GB，`shared_buffers` 512 MB，`work_mem` 8 MB，`max_connections` 30。
+- `db` 容器上限 2 GB，`shared_buffers` 512 MB，`work_mem` 8 MB，`max_connections` 30；由 compose 的 `command` 明確傳給 PostgreSQL。
 - 容器內的 page cache 計入 cgroup，不能假設會留給宿主。
-- `pg_stat_statements` 開啟，`log_min_duration_statement = 200ms`。
+- `pg_stat_statements` 以 `shared_preload_libraries` 載入，`log_min_duration_statement = 200ms`。
 
 ## 後果
 

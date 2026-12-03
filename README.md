@@ -10,7 +10,7 @@ v1 只在 tailnet 內提供，不開 Funnel。
 apps/api/          FastAPI，單一 worker
 apps/web/          SvelteKit，adapter-static
 openapi/           API 契約，前端型別由它產生
-db/migrations/     forward-only migration
+db/migrations/     forward-only migration（由 db/run-migrations.sh 套用）
 deploy/compose/    Docker Compose、Caddy、環境範本
 docs/adr/          架構決策紀錄
 ```
@@ -25,6 +25,14 @@ curl http://127.0.0.1:8080/api/healthz   # {"status":"ok"}
 ```
 
 打開 `http://127.0.0.1:8080` 可以看到前端骨架。
+
+Compose 啟動時會先跑一次性的 `migrate` 服務，依 `db/migrations` 檔名順序套用，並把結果記在 `schema_migrations`；成功後 API 才啟動。要對其他資料庫手動套用：
+
+```bash
+DATABASE_URL=postgresql://user:pass@host:5432/db sh db/run-migrations.sh
+```
+
+已套用的 migration 內容不可再改；需要變更時新增下一個編號的檔案。
 
 ## 開發
 
