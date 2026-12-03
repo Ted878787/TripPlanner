@@ -55,12 +55,13 @@ export interface paths {
         get: operations["getTrip"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** 刪除行程及其每日項目 */
+        delete: operations["deleteTrip"];
         options?: never;
         head?: never;
         /**
          * 更新行程基本資料（樂觀鎖）
-         * @description 只改帶入的欄位；需帶目前 version，版本不符回 409。
+         * @description 只改帶入的欄位。需帶目前 version，版本不符回 409。變更日期區間時保留重疊日期，並拒絕移除仍有景點的日期。
          */
         patch: operations["updateTrip"];
         trace?: never;
@@ -142,7 +143,10 @@ export interface paths {
             };
             cookie?: never;
         };
-        /** 匯出行程 */
+        /**
+         * 匯出行程
+         * @description 以 UTF-8 下載。ICS 使用行程當地時刻，未定時的景點以日期匯出。
+         */
         get: operations["exportTrip"];
         put?: never;
         post?: never;
@@ -257,15 +261,15 @@ export interface components {
             /** @enum {string} */
             pace?: "relaxed" | "medium" | "packed";
         };
+        /** @description 行程當地時刻，格式 HH:mm，無時區。 */
+        LocalTime: string;
         TripDay: {
             /** Format: uuid */
             id: string;
             /** Format: date */
             date: string;
-            /** Format: time */
-            startTime: string;
-            /** Format: time */
-            endTime: string;
+            startTime: components["schemas"]["LocalTime"];
+            endTime: components["schemas"]["LocalTime"];
             items: components["schemas"]["DayItem"][];
         };
         DayItem: {
@@ -276,10 +280,8 @@ export interface components {
             place: components["schemas"]["PlaceSummary"];
             seq: number;
             locked: boolean;
-            /** Format: time */
-            plannedStart?: string;
-            /** Format: time */
-            plannedEnd?: string;
+            plannedStart?: components["schemas"]["LocalTime"];
+            plannedEnd?: components["schemas"]["LocalTime"];
         };
         PlaceSummary: {
             /** Format: uuid */
@@ -302,10 +304,8 @@ export interface components {
             dayDate?: string;
             position?: number;
             locked?: boolean;
-            /** Format: time */
-            plannedStart?: string;
-            /** Format: time */
-            plannedEnd?: string;
+            plannedStart?: components["schemas"]["LocalTime"];
+            plannedEnd?: components["schemas"]["LocalTime"];
         };
         DayOrder: {
             version: number;
@@ -351,6 +351,18 @@ export interface components {
         VersionAck: {
             version: number;
         };
+        /** @description 非全天營業時，close 必須晚於 open。24:00 只可用作 close。 */
+        OpeningHours: {
+            /** @description IANA 時區名稱，例如 Asia/Tokyo。 */
+            tz?: string | null;
+            allDay: boolean;
+            open: components["schemas"]["LocalTime"] | null;
+            close: components["schemas"]["LocalTime"] | "24:00" | null;
+            closedWeekdays: ("mon" | "tue" | "wed" | "thu" | "fri" | "sat" | "sun")[];
+            closedDates: string[];
+            note?: string | null;
+        };
+        /** @description lat 與 lon 必須同時提供，或同時省略。 */
         PlaceInput: {
             city: string;
             district?: string;
@@ -362,9 +374,7 @@ export interface components {
             suggestedStayMinutes: number;
             /** @default 2 */
             priority: number;
-            openingHours?: {
-                [key: string]: unknown;
-            };
+            openingHours?: components["schemas"]["OpeningHours"];
             source?: string;
             sourceId?: string;
         };
@@ -377,6 +387,7 @@ export interface components {
             /** Format: date-time */
             updatedAt: string;
         };
+        /** @description 更新座標時須同時提供 lat 與 lon。 */
         PlacePatch: {
             city?: string;
             district?: string;
@@ -387,9 +398,7 @@ export interface components {
             lon?: number;
             suggestedStayMinutes?: number;
             priority?: number;
-            openingHours?: {
-                [key: string]: unknown;
-            };
+            openingHours?: components["schemas"]["OpeningHours"];
             archived?: boolean;
         };
         Problem: {
@@ -530,6 +539,32 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    deleteTrip: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已刪除 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     updateTrip: {
@@ -674,6 +709,7 @@ export interface operations {
             /** @description 匯出檔 */
             200: {
                 headers: {
+                    "Content-Disposition"?: string;
                     [name: string]: unknown;
                 };
                 content: {
@@ -682,6 +718,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     deleteDayItem: {
@@ -761,6 +798,7 @@ export interface operations {
                     "application/json": components["schemas"]["Place"][];
                 };
             };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     createPlace: {
@@ -791,7 +829,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             422: components["responses"]["UnprocessableEntity"];
@@ -818,6 +856,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     deletePlace: {
@@ -845,9 +884,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     updatePlace: {
@@ -881,7 +921,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             422: components["responses"]["UnprocessableEntity"];

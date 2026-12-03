@@ -37,7 +37,8 @@
 - `day_item.seq` 持久化並加 `UNIQUE (day_id, seq)`；約束可延遲，交易內整批重編。
 - 採逐項 PATCH，前端不送整份行程，也不自行編 `seq`；伺服器在同一交易內重編受影響日期的順序。
 - 同日拖曳用 `PATCH /trips/{id}/days/{date}/order` 一次送完整 id 順序；換天用 `PATCH /day-items/{id}` 帶 `dayDate` 與 `position`。
-- `version` 掛在 `trip`，所有寫入都帶目前 `version`；過期回 409 並附 `currentVersion`。
+- `version` 掛在 `trip`，修改已存在的行程時帶目前 `version`，過期回 409 並附 `currentVersion`。刪除整趟行程時，`DELETE /trips/{id}?version=…` 一併刪除每日行程及其項目。
+- 修改行程日期區間時保留重疊日期及其項目，同一交易補齊新增日期。縮短區間若會移除已有項目的日期，回 422 並保留原資料。
 - 匯出端點 W1 就提供：`GET /trips/{id}/export?format=ics|text`。
 
 ## 後果
