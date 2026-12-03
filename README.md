@@ -24,7 +24,7 @@ docker compose -f deploy/compose/docker-compose.yml up -d --build
 curl http://127.0.0.1:8080/api/healthz   # {"status":"ok"}
 ```
 
-打開 `http://127.0.0.1:8080` 可以看到前端骨架。
+打開 `http://127.0.0.1:8080/trips` 查看行程列表。新資料庫會顯示空列表。
 
 Compose 啟動時會先跑一次性的 `migrate` 服務，依 `db/migrations` 檔名順序套用，並把結果記在 `schema_migrations`；成功後 API 才啟動。要對其他資料庫手動套用：
 
@@ -36,15 +36,33 @@ DATABASE_URL=postgresql://user:pass@host:5432/db MIGRATIONS_DIR=db/migrations sh
 
 ### W0 或現行 001 升級至 W1
 
-1. 使用既有 Compose 專案、`.env` 和資料庫 volume。暫停 API 等寫入端，再使用 `pg_dump -Fc` 備份既有資料庫，並在臨時資料庫確認可以還原。
-2. 在含有 W1 遷移檔的版本啟動原資料庫並執行一次 migration。以下指令從 `deploy/compose` 執行。
+1. 從既有部署的 `deploy/compose` 目錄暫停 API、Caddy 和其他寫入端。沿用原本的 Compose 專案名稱、`.env` 和資料庫 volume，確認備份可在獨立的臨時資料庫還原，再繼續升級。
+
+   ```bash
+   docker compose stop caddy api
+   mkdir -p backups
+   backup_file=$(mktemp backups/tripplanner-pre-w1.XXXXXX)
+   docker compose exec -T db sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' > "$backup_file"
+   ```
+
+2. 切換至審查通過的 W1 commit。在該版本的 `deploy/compose` 目錄，使用相同的 Compose 專案啟動資料庫並執行 migration。
 
    ```bash
    docker compose up -d --wait db
    docker compose run --rm migrate
    ```
 
-3. 查核 `public.schema_migrations` 有 `001_init.sql` 與 `002_place_quality.sql`，並核對升級前的行程和景點筆數。重跑 `docker compose run --rm migrate` 應顯示兩個檔案皆為 `skip`。恢復應用程式後檢查 `/api/healthz`。
+3. 查核 `public.schema_migrations` 有 `001_init.sql` 與 `002_place_quality.sql`，並核對升級前後的行程和景點筆數。重跑 `docker compose run --rm migrate` 應顯示兩個檔案皆為 `skip`。
+4. 從同一個 commit 重建並啟動 API 和 Caddy。Caddy 映像內含前端靜態檔案。
+
+   ```bash
+   git rev-parse HEAD
+   docker compose up -d --build --wait api caddy
+   curl -fsS http://127.0.0.1:8080/api/healthz
+   curl -fsS http://127.0.0.1:8080/api/trips
+   ```
+
+   `/api/trips` 須回傳 HTTP 200 與 JSON 陣列。若資料庫已有行程，開啟 `/trips` 並點進一筆，再重新整理詳細頁，確認日期與已有景點都能載入。
 
 首次啟動從 `001_init.sql` 建表。已記錄現行 001 的資料庫只套用 002。由 W0 initdb 直接建立且符合 `3526b98` 表結構的資料庫，會先原地升級到現行 001 並在同一交易補登其 checksum，再套用 002。W0 景點的 `updated_at` 以原 `created_at` 補值，`priority` 和 `archived` 使用現行預設值。
 
@@ -85,7 +103,7 @@ npm run build
 
 ## 部署
 
-部署由 home server 上的 agent 負責，本 repo 不配置 CI。Compose 檔案與環境範本已備妥；部署前請確認 `.env` 的密碼、Tailscale 設定與備份路徑。
+部署由 home server 上的 agent 負責，本 repo 不配置 CI。部署前確認 `.env` 的密碼、Tailscale 設定與備份路徑。W1 這次交付包含行程與景點的查詢、增刪改，以及行程匯出。排程、行程項目編輯與日期內重排的端點仍待實作。
 
 ## 決策
 
