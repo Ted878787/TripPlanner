@@ -48,7 +48,16 @@ DATABASE_URL=postgresql://user:pass@host:5432/db MIGRATIONS_DIR=db/migrations sh
 
 首次啟動從 `001_init.sql` 建表。已記錄現行 001 的資料庫只套用 002。由 W0 initdb 直接建立且符合 `3526b98` 表結構的資料庫，會先原地升級到現行 001 並在同一交易補登其 checksum，再套用 002。W0 景點的 `updated_at` 以原 `created_at` 補值，`priority` 和 `archived` 使用現行預設值。
 
-遇到未辨識的表結構、實驗分支的不同遷移紀錄格式、checksum 不符或資料違反新約束時，保留原 volume 並讓失敗的遷移回滾。若 W0 的 `day_item.trip_id` 和所屬日期的 `trip_id` 不一致，先確認正確行程再修資料。若 002 失敗，檢查景點的成對座標、範圍及營業時間 JSON。修正並重跑原命令，已成功的 001 會跳過。
+002 會保留待轉換的原始營業時間 JSON 於 `place.legacy_opening_hours`，將能確認的每日時段或全天營業補成新格式。無法確認的營業時間在 API 中會顯示為未設定，遷移會輸出景點 ID，供部署後核對。可用以下查詢找出尚待確認的景點與原始資料。
+
+```sql
+SELECT id, name, legacy_opening_hours
+FROM place
+WHERE legacy_opening_hours IS NOT NULL AND opening_hours IS NULL
+ORDER BY id;
+```
+
+遇到未辨識的表結構、實驗分支的不同遷移紀錄格式、checksum 不符或資料違反新約束時，保留原 volume 並讓失敗的遷移回滾。若 W0 的 `day_item.trip_id` 和所屬日期的 `trip_id` 不一致，先確認正確行程再修資料。若 002 因座標約束失敗，檢查座標是否成對提供且在有效範圍。修正並重跑原命令，已成功的 001 會跳過。
 
 ## 開發
 
