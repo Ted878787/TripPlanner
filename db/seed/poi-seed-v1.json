@@ -1,0 +1,1181 @@
+{
+  "dataset": "poi-seed-v1",
+  "source": "pm-seed-v1",
+  "version": 1,
+  "generated": "2026-12-03",
+  "status": "draft-needs-verification",
+  "note": "人工整理，未呼叫外部 API。座標誤差約 200-300 公尺；營業時間為常見時段，出發前須核對。",
+  "places": [
+    {
+      "sourceId": "osa-001",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "大阪城天守閣",
+      "lat": 34.6873,
+      "lon": 135.5262,
+      "suggestedStayMinutes": 90,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [
+          "12-28",
+          "12-29",
+          "12-30",
+          "12-31",
+          "01-01"
+        ],
+        "note": "最後入場 16:30"
+      }
+    },
+    {
+      "sourceId": "osa-002",
+      "city": "大阪",
+      "district": "南・難波",
+      "name": "道頓堀",
+      "lat": 34.6687,
+      "lon": 135.5013,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "街道全天開放，店家多為 11:00–22:00"
+      }
+    },
+    {
+      "sourceId": "osa-003",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "通天閣",
+      "lat": 34.6524,
+      "lon": 135.5063,
+      "suggestedStayMinutes": 45,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "18:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 17:30"
+      }
+    },
+    {
+      "sourceId": "osa-004",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "新世界商店街",
+      "lat": 34.6525,
+      "lon": 135.5062,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "22:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "串炸店多為 11:00 起"
+      }
+    },
+    {
+      "sourceId": "osa-005",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "梅田藍天大廈 空中庭園",
+      "lat": 34.7052,
+      "lon": 135.4903,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "22:30",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 22:00"
+      }
+    },
+    {
+      "sourceId": "osa-006",
+      "city": "大阪",
+      "district": "灣區・萬博",
+      "name": "海遊館",
+      "lat": 34.6545,
+      "lon": 135.4289,
+      "suggestedStayMinutes": 150,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "20:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "入場至 19:00，季節調整"
+      }
+    },
+    {
+      "sourceId": "osa-007",
+      "city": "大阪",
+      "district": "灣區・萬博",
+      "name": "日本環球影城",
+      "lat": 34.6654,
+      "lon": 135.4323,
+      "suggestedStayMinutes": 480,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "21:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "營業時間每日不同，需查官網；整天行程"
+      }
+    },
+    {
+      "sourceId": "osa-008",
+      "city": "大阪",
+      "district": "南・難波",
+      "name": "黑門市場",
+      "lat": 34.6653,
+      "lon": 135.5063,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "18:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "多數店家 17:00 後陸續收"
+      }
+    },
+    {
+      "sourceId": "osa-009",
+      "city": "大阪",
+      "district": "南・難波",
+      "name": "心齋橋筋商店街",
+      "lat": 34.6719,
+      "lon": 135.5012,
+      "suggestedStayMinutes": 90,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "20:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "有頂棚，雨天可走"
+      }
+    },
+    {
+      "sourceId": "osa-010",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "住吉大社",
+      "lat": 34.6126,
+      "lon": 135.4931,
+      "suggestedStayMinutes": 45,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "境內全天，授與所至 17:00"
+      }
+    },
+    {
+      "sourceId": "osa-011",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "四天王寺",
+      "lat": 34.6537,
+      "lon": 135.5163,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:30",
+        "close": "16:30",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "中心伽藍另收費"
+      }
+    },
+    {
+      "sourceId": "osa-012",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "天王寺動物園",
+      "lat": 34.6508,
+      "lon": 135.5085,
+      "suggestedStayMinutes": 90,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "17:00",
+        "closedWeekdays": [
+          "mon"
+        ],
+        "closedDates": [],
+        "note": "週一休，遇假日順延；入場至 16:00"
+      }
+    },
+    {
+      "sourceId": "osa-013",
+      "city": "大阪",
+      "district": "天王寺・新世界",
+      "name": "阿倍野 HARUKAS 300",
+      "lat": 34.6456,
+      "lon": 135.5136,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "22:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 21:30"
+      }
+    },
+    {
+      "sourceId": "osa-014",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "中之島公園",
+      "lat": 34.6937,
+      "lon": 135.5033,
+      "suggestedStayMinutes": 40,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天開放"
+      }
+    },
+    {
+      "sourceId": "osa-015",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "大阪市中央公會堂",
+      "lat": 34.6937,
+      "lon": 135.5037,
+      "suggestedStayMinutes": 30,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "17:00",
+        "closedWeekdays": [
+          "mon"
+        ],
+        "closedDates": [],
+        "note": "外觀全天可看，內部見學會館日不同"
+      }
+    },
+    {
+      "sourceId": "osa-016",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "天神橋筋商店街",
+      "lat": 34.7066,
+      "lon": 135.5112,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "20:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "有頂棚，店家時間不一"
+      }
+    },
+    {
+      "sourceId": "osa-017",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "大阪生活今昔館",
+      "lat": 34.7078,
+      "lon": 135.5119,
+      "suggestedStayMinutes": 60,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "17:00",
+        "closedWeekdays": [
+          "tue"
+        ],
+        "closedDates": [],
+        "note": "週二休，入場至 16:30"
+      }
+    },
+    {
+      "sourceId": "osa-018",
+      "city": "大阪",
+      "district": "灣區・萬博",
+      "name": "萬博紀念公園",
+      "lat": 34.8094,
+      "lon": 135.5311,
+      "suggestedStayMinutes": 120,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "17:00",
+        "closedWeekdays": [
+          "wed"
+        ],
+        "closedDates": [],
+        "note": "週三休；園內設施另計"
+      }
+    },
+    {
+      "sourceId": "osa-019",
+      "city": "大阪",
+      "district": "灣區・萬博",
+      "name": "國立民族學博物館",
+      "lat": 34.8089,
+      "lon": 135.5296,
+      "suggestedStayMinutes": 120,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "17:00",
+        "closedWeekdays": [
+          "wed"
+        ],
+        "closedDates": [],
+        "note": "週三休，入場至 16:30"
+      }
+    },
+    {
+      "sourceId": "osa-020",
+      "city": "大阪",
+      "district": "北・大阪城",
+      "name": "大阪天滿宮",
+      "lat": 34.6963,
+      "lon": 135.5124,
+      "suggestedStayMinutes": 30,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "境內自由參拜"
+      }
+    },
+    {
+      "sourceId": "kyt-001",
+      "city": "京都",
+      "district": "東山",
+      "name": "清水寺",
+      "lat": 34.9949,
+      "lon": 135.785,
+      "suggestedStayMinutes": 90,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:00",
+        "close": "18:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "夜間特別參拜時延長"
+      }
+    },
+    {
+      "sourceId": "kyt-002",
+      "city": "京都",
+      "district": "伏見",
+      "name": "伏見稻荷大社",
+      "lat": 34.9671,
+      "lon": 135.7727,
+      "suggestedStayMinutes": 120,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天開放；上山來回約 2 小時"
+      }
+    },
+    {
+      "sourceId": "kyt-003",
+      "city": "京都",
+      "district": "金閣・下鴨",
+      "name": "金閣寺",
+      "lat": 35.0394,
+      "lon": 135.7292,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全年無休"
+      }
+    },
+    {
+      "sourceId": "kyt-004",
+      "city": "京都",
+      "district": "東山",
+      "name": "銀閣寺",
+      "lat": 35.027,
+      "lon": 135.7982,
+      "suggestedStayMinutes": 45,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:30",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 16:30"
+      }
+    },
+    {
+      "sourceId": "kyt-005",
+      "city": "京都",
+      "district": "嵐山",
+      "name": "嵐山竹林小徑",
+      "lat": 35.017,
+      "lon": 135.6716,
+      "suggestedStayMinutes": 40,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天，清晨人少"
+      }
+    },
+    {
+      "sourceId": "kyt-006",
+      "city": "京都",
+      "district": "嵐山",
+      "name": "天龍寺",
+      "lat": 35.0157,
+      "lon": 135.6738,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:30",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "庭園最後入場 16:50"
+      }
+    },
+    {
+      "sourceId": "kyt-007",
+      "city": "京都",
+      "district": "嵐山",
+      "name": "渡月橋",
+      "lat": 35.0128,
+      "lon": 135.6775,
+      "suggestedStayMinutes": 30,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天"
+      }
+    },
+    {
+      "sourceId": "kyt-008",
+      "city": "京都",
+      "district": "京都站・四条",
+      "name": "二条城",
+      "lat": 35.0142,
+      "lon": 135.7481,
+      "suggestedStayMinutes": 90,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:45",
+        "close": "17:00",
+        "closedWeekdays": [
+          "tue"
+        ],
+        "closedDates": [],
+        "note": "12 月、1 月、7 月、8 月週二開放；最後入場 16:00"
+      }
+    },
+    {
+      "sourceId": "kyt-009",
+      "city": "京都",
+      "district": "京都站・四条",
+      "name": "京都御苑",
+      "lat": 35.0254,
+      "lon": 135.762,
+      "suggestedStayMinutes": 60,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "苑內全天；御所參觀需預約"
+      }
+    },
+    {
+      "sourceId": "kyt-010",
+      "city": "京都",
+      "district": "京都站・四条",
+      "name": "錦市場",
+      "lat": 35.005,
+      "lon": 135.7649,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "18:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "店家時間不一，週三部分休"
+      }
+    },
+    {
+      "sourceId": "kyt-011",
+      "city": "京都",
+      "district": "東山",
+      "name": "花見小路",
+      "lat": 35.0037,
+      "lon": 135.7752,
+      "suggestedStayMinutes": 40,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "私有路地禁止攝影，尊重住戶"
+      }
+    },
+    {
+      "sourceId": "kyt-012",
+      "city": "京都",
+      "district": "東山",
+      "name": "八坂神社",
+      "lat": 35.0037,
+      "lon": 135.7786,
+      "suggestedStayMinutes": 30,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "境內全天"
+      }
+    },
+    {
+      "sourceId": "kyt-013",
+      "city": "京都",
+      "district": "東山",
+      "name": "平安神宮",
+      "lat": 35.016,
+      "lon": 135.7823,
+      "suggestedStayMinutes": 45,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:00",
+        "close": "18:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "神苑最後入場 17:30"
+      }
+    },
+    {
+      "sourceId": "kyt-014",
+      "city": "京都",
+      "district": "東山",
+      "name": "南禪寺",
+      "lat": 35.0113,
+      "lon": 135.7944,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:40",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "方丈庭園至 16:30"
+      }
+    },
+    {
+      "sourceId": "kyt-015",
+      "city": "京都",
+      "district": "東山",
+      "name": "哲学の道",
+      "lat": 35.023,
+      "lon": 135.795,
+      "suggestedStayMinutes": 40,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天"
+      }
+    },
+    {
+      "sourceId": "kyt-016",
+      "city": "京都",
+      "district": "京都站・四条",
+      "name": "京都駅大階梯",
+      "lat": 34.9858,
+      "lon": 135.7588,
+      "suggestedStayMinutes": 30,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "車站內，晚間有燈光演出"
+      }
+    },
+    {
+      "sourceId": "kyt-017",
+      "city": "京都",
+      "district": "東山",
+      "name": "東福寺",
+      "lat": 34.9767,
+      "lon": 135.7744,
+      "suggestedStayMinutes": 60,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "16:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "通天橋至 16:00，紅葉季擁擠"
+      }
+    },
+    {
+      "sourceId": "kyt-018",
+      "city": "京都",
+      "district": "東山",
+      "name": "三十三間堂",
+      "lat": 34.9877,
+      "lon": 135.7714,
+      "suggestedStayMinutes": 45,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "08:30",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 16:30"
+      }
+    },
+    {
+      "sourceId": "kyt-019",
+      "city": "京都",
+      "district": "東山",
+      "name": "京都國立博物館",
+      "lat": 34.99,
+      "lon": 135.7731,
+      "suggestedStayMinutes": 90,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "17:00",
+        "closedWeekdays": [
+          "mon"
+        ],
+        "closedDates": [],
+        "note": "週一休，入場至 16:30"
+      }
+    },
+    {
+      "sourceId": "kyt-020",
+      "city": "京都",
+      "district": "金閣・下鴨",
+      "name": "下鴨神社",
+      "lat": 35.039,
+      "lon": 135.7727,
+      "suggestedStayMinutes": 45,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:30",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "境內全天"
+      }
+    },
+    {
+      "sourceId": "tyo-001",
+      "city": "東京",
+      "district": "下町",
+      "name": "淺草寺",
+      "lat": 35.7148,
+      "lon": 139.7967,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "境內全天，本堂至 17:00"
+      }
+    },
+    {
+      "sourceId": "tyo-002",
+      "city": "東京",
+      "district": "下町",
+      "name": "東京晴空塔",
+      "lat": 35.7101,
+      "lon": 139.8107,
+      "suggestedStayMinutes": 90,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "21:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 20:00"
+      }
+    },
+    {
+      "sourceId": "tyo-003",
+      "city": "東京",
+      "district": "西區",
+      "name": "明治神宮",
+      "lat": 35.6764,
+      "lon": 139.6993,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "06:00",
+        "close": "17:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "隨日出日落調整，冬季至 16:00"
+      }
+    },
+    {
+      "sourceId": "tyo-004",
+      "city": "東京",
+      "district": "西區",
+      "name": "澀谷十字路口",
+      "lat": 35.6595,
+      "lon": 139.7005,
+      "suggestedStayMinutes": 20,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天"
+      }
+    },
+    {
+      "sourceId": "tyo-005",
+      "city": "東京",
+      "district": "西區",
+      "name": "東京鐵塔",
+      "lat": 35.6586,
+      "lon": 139.7454,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "23:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 22:30"
+      }
+    },
+    {
+      "sourceId": "tyo-006",
+      "city": "東京",
+      "district": "都心",
+      "name": "築地場外市場",
+      "lat": 35.6655,
+      "lon": 139.7707,
+      "suggestedStayMinutes": 60,
+      "priority": 1,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "05:00",
+        "close": "14:00",
+        "closedWeekdays": [
+          "sun"
+        ],
+        "closedDates": [],
+        "note": "多數店家週日休，下午陸續收"
+      }
+    },
+    {
+      "sourceId": "tyo-007",
+      "city": "東京",
+      "district": "下町",
+      "name": "上野恩賜公園",
+      "lat": 35.7148,
+      "lon": 139.7737,
+      "suggestedStayMinutes": 45,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天"
+      }
+    },
+    {
+      "sourceId": "tyo-008",
+      "city": "東京",
+      "district": "下町",
+      "name": "東京國立博物館",
+      "lat": 35.7188,
+      "lon": 139.7765,
+      "suggestedStayMinutes": 120,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "17:00",
+        "closedWeekdays": [
+          "mon"
+        ],
+        "closedDates": [],
+        "note": "週一休，入場至 16:30"
+      }
+    },
+    {
+      "sourceId": "tyo-009",
+      "city": "東京",
+      "district": "下町",
+      "name": "秋葉原電氣街",
+      "lat": 35.6984,
+      "lon": 139.7731,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "20:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "店家時間不一"
+      }
+    },
+    {
+      "sourceId": "tyo-010",
+      "city": "東京",
+      "district": "新宿",
+      "name": "新宿御苑",
+      "lat": 35.6852,
+      "lon": 139.71,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "16:30",
+        "closedWeekdays": [
+          "mon"
+        ],
+        "closedDates": [],
+        "note": "週一休，最後入園 16:00"
+      }
+    },
+    {
+      "sourceId": "tyo-011",
+      "city": "東京",
+      "district": "新宿",
+      "name": "東京都廳展望室",
+      "lat": 35.6896,
+      "lon": 139.6917,
+      "suggestedStayMinutes": 40,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:30",
+        "close": "22:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "免費；部分日休"
+      }
+    },
+    {
+      "sourceId": "tyo-012",
+      "city": "東京",
+      "district": "都心",
+      "name": "銀座中央通",
+      "lat": 35.6717,
+      "lon": 139.765,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "11:00",
+        "close": "20:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "週末午後步行者天國"
+      }
+    },
+    {
+      "sourceId": "tyo-013",
+      "city": "東京",
+      "district": "都心",
+      "name": "皇居東御苑",
+      "lat": 35.6852,
+      "lon": 139.7528,
+      "suggestedStayMinutes": 60,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "17:00",
+        "closedWeekdays": [
+          "mon",
+          "fri"
+        ],
+        "closedDates": [],
+        "note": "週一、週五休；最後入園 16:30"
+      }
+    },
+    {
+      "sourceId": "tyo-014",
+      "city": "東京",
+      "district": "灣岸",
+      "name": "台場海濱公園",
+      "lat": 35.6297,
+      "lon": 139.7747,
+      "suggestedStayMinutes": 45,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天"
+      }
+    },
+    {
+      "sourceId": "tyo-015",
+      "city": "東京",
+      "district": "灣岸",
+      "name": "teamLab Planets",
+      "lat": 35.6497,
+      "lon": 139.79,
+      "suggestedStayMinutes": 120,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "09:00",
+        "close": "22:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "需預約時段；部分日休館"
+      }
+    },
+    {
+      "sourceId": "tyo-016",
+      "city": "東京",
+      "district": "下町",
+      "name": "谷中銀座",
+      "lat": 35.7276,
+      "lon": 139.7667,
+      "suggestedStayMinutes": 45,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "19:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "店家時間不一"
+      }
+    },
+    {
+      "sourceId": "tyo-017",
+      "city": "東京",
+      "district": "西區",
+      "name": "六本木之丘展望台",
+      "lat": 35.6605,
+      "lon": 139.7292,
+      "suggestedStayMinutes": 60,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "22:00",
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "最後入場 21:30"
+      }
+    },
+    {
+      "sourceId": "tyo-018",
+      "city": "東京",
+      "district": "西區",
+      "name": "國立新美術館",
+      "lat": 35.6653,
+      "lon": 139.7263,
+      "suggestedStayMinutes": 90,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": false,
+        "open": "10:00",
+        "close": "18:00",
+        "closedWeekdays": [
+          "tue"
+        ],
+        "closedDates": [],
+        "note": "週二休，依展覽變動"
+      }
+    },
+    {
+      "sourceId": "tyo-019",
+      "city": "東京",
+      "district": "下町",
+      "name": "隅田公園",
+      "lat": 35.713,
+      "lon": 139.803,
+      "suggestedStayMinutes": 30,
+      "priority": 3,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "全天；賞櫻季擁擠"
+      }
+    },
+    {
+      "sourceId": "tyo-020",
+      "city": "東京",
+      "district": "都心",
+      "name": "東京站丸之內站舍",
+      "lat": 35.6812,
+      "lon": 139.7671,
+      "suggestedStayMinutes": 30,
+      "priority": 2,
+      "openingHours": {
+        "tz": "Asia/Tokyo",
+        "allDay": true,
+        "open": null,
+        "close": null,
+        "closedWeekdays": [],
+        "closedDates": [],
+        "note": "外觀全天；站內商店至 20:00 左右"
+      }
+    }
+  ]
+}
