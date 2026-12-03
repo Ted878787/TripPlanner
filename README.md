@@ -11,6 +11,7 @@ apps/api/          FastAPI，單一 worker
 apps/web/          SvelteKit，adapter-static
 openapi/           API 契約，前端型別由它產生
 db/migrations/     forward-only migration
+db/scripts/        migrate、POI 匯入、備份與還原演練
 deploy/compose/    Docker Compose、Caddy、環境範本
 docs/adr/          架構決策紀錄
 ```
@@ -25,6 +26,22 @@ curl http://127.0.0.1:8080/api/healthz   # {"status":"ok"}
 ```
 
 打開 `http://127.0.0.1:8080` 可以看到前端骨架。
+
+migration 由 compose 的 `migrate` 服務在 api 啟動前套用，記錄在 `schema_migrations`。
+
+匯入景點種子（可重跑，同一 `source_id` 只會更新；寫入需要 api image 內有 psycopg）：
+
+```bash
+docker compose -f deploy/compose/docker-compose.yml exec -T api \
+  python /db/scripts/import_poi.py /db/seed/poi-seed-v1.json --check
+```
+
+備份與還原演練：
+
+```bash
+BACKUP_EXTERNAL_DIR=/mnt/d/tripplanner-backups db/scripts/backup.sh
+db/scripts/restore_verify.sh
+```
 
 ## 開發
 

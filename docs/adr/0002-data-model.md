@@ -23,6 +23,16 @@ migration 採 forward-only + expand/contract：
 - 破壞性變更分兩步：先 expand（新增欄位／表），部署新程式，再 contract（移除舊結構）。
 - 回滾＝部署前一版程式，不執行 down migration。
 
+## 補充：migration 002（W1）
+
+001 已合併，依 forward-only 不改它，修正放在 002：
+
+- `trip_day` 加 `UNIQUE (id, trip_id)`，`day_item` 改用複合 FK `(day_id, trip_id)`，資料庫自己保證「行程項目屬於該天所屬的團」。
+- `day_item` 的 `UNIQUE (day_id, seq)` 改為 `DEFERRABLE INITIALLY IMMEDIATE`；同日重排在同交易內 `SET CONSTRAINTS day_item_day_seq_uniq DEFERRED` 後整批重編。
+- `place` 新增 `district`（同區分群）與 `priority`（1 必去、2 推薦、3 可放），並為 `lat`/`lon` 加「同時有值或同時為空」與範圍檢查。
+- `opening_hours` 保留 jsonb，形狀定為 `{tz, allDay, open, close, closedWeekdays, closedDates, note}`（見 `db/seed/README.md`），DB 只檢查結構與必備鍵，值由匯入腳本驗證。不另開平面欄位，避免兩個真相。
+- 套用方式：`db/scripts/migrate.sh`，版本記錄在 `schema_migrations`；已套用檔案的 checksum 不符即中止。
+
 ## 後果
 
 - 重排是冪等的：只要 `seq` 穩定，前端與後端可以重算而不產生重複或空洞。

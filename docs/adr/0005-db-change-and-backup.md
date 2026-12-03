@@ -28,6 +28,15 @@
 - 容器內的 page cache 計入 cgroup，不能假設會留給宿主。
 - `pg_stat_statements` 開啟，`log_min_duration_statement = 200ms`。
 
+## 補充：W1 實作
+
+- 變更套用：`db/scripts/migrate.sh`（compose 的 `migrate` 服務），檔案順序＝版本，記錄於 `schema_migrations`。
+- 備份：`db/scripts/backup.sh`。`pg_dump -Fc`、每日保留 7 份、週日另存一份保留 30 天、寫入 sha256、以 `pg_restore -l` 驗證可讀。
+- 還原演練：`db/scripts/restore_verify.sh`，每月一次，負責人 DBA。還原到臨時庫後檢查四表列數、`seq` 重複、`trip_id` 與 `day_id` 錯配，驗完刪庫。
+- RPO 24 小時；RTO 取決於一次還原時間（目前資料量為分鐘級）。沒有 WAL 歸檔，因此不提供 PITR。
+- 異地副本由 `BACKUP_EXTERNAL_DIR` 指向 WSL 之外的磁碟；未設定會警告，`STRICT_EXTERNAL=1` 可讓備份直接失敗。
+- `.env` 的資料庫密碼與 session key 不進 git，與資料備份分開保存，由部署 agent 負責。
+
 ## 後果
 
 - 資料轉換需要兩個版本完成，但避免不可逆的 down migration。
