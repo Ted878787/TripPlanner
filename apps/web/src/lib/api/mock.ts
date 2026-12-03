@@ -40,7 +40,14 @@ const places: Place[] = [
     135.5259,
     120,
     1,
-    { mon: ['09:00-17:00'] }
+    {
+      tz: 'Asia/Tokyo',
+      allDay: false,
+      open: '09:00',
+      close: '17:00',
+      closedWeekdays: [],
+      closedDates: []
+    }
   ),
   place(
     '11111111-1111-4111-8111-111111111102',

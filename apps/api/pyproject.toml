@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "TripPlanner API"
 requires-python = ">=3.12"
 dependencies = [
-  "fastapi>=0.115,<1",
+  "fastapi>=0.121,<1",
+  "psycopg[binary]>=3.2,<4",
+  "pydantic>=2.11,<3",
   "uvicorn[standard]>=0.30,<1",
 ]
 
