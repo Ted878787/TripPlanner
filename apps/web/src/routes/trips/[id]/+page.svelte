@@ -1,15 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { page } from '$app/state';
-  import {
-    ApiError,
-    getTrip,
-    listPlaces,
-    type DayItem,
-    type Place,
-    type Trip,
-    type TripDay
-  } from '$lib/api/client';
+  import { ApiError, getTrip, type DayItem, type Trip, type TripDay } from '$lib/api/client';
   import {
     formatDate,
     formatDateRange,
@@ -19,7 +11,6 @@
   } from '$lib/format';
 
   let trip = $state<Trip | null>(null);
-  let places = $state<Map<string, Place>>(new Map());
   let loading = $state(true);
   let error = $state<string | null>(null);
 
@@ -32,14 +23,6 @@
     return [...day.items].sort((a, b) => a.seq - b.seq);
   }
 
-  function placeFor(placeId: string): Place | undefined {
-    return places.get(placeId);
-  }
-
-  function placeLabel(placeId: string): string {
-    return placeFor(placeId)?.name ?? '未知景點';
-  }
-
   async function load(): Promise<void> {
     if (!tripId) {
       error = '網址缺少行程編號';
@@ -49,9 +32,7 @@
     loading = true;
     error = null;
     try {
-      const [loadedTrip, loadedPlaces] = await Promise.all([getTrip(tripId), listPlaces()]);
-      places = new Map(loadedPlaces.map((place) => [place.id, place]));
-      trip = loadedTrip;
+      trip = await getTrip(tripId);
     } catch (cause) {
       trip = null;
       error = cause instanceof ApiError ? cause.message : '發生未預期的錯誤';
@@ -112,7 +93,6 @@
           {:else}
             <ol class="stops">
               {#each sortedItems(day) as item (item.id ?? `${day.date}-${item.seq}`)}
-                {@const place = placeFor(item.placeId)}
                 <li class="stop">
                   <span class="stop__time">
                     {#if item.plannedStart}
@@ -125,12 +105,12 @@
                     {/if}
                   </span>
                   <span>
-                    <span class="stop__name">{placeLabel(item.placeId)}</span>
+                    <span class="stop__name">{item.place.name}</span>
                     {#if item.locked}
                       <span class="locked">已鎖定</span>
                     {/if}
                     <span class="stop__meta">
-                      {#if place?.city}{place.city}{:else}地點未對應{/if}
+                      {item.place.city}
                       {#if item.plannedStart && item.plannedEnd}
                         · 停留 {formatStopDuration(item.plannedStart, item.plannedEnd)}
                       {/if}
