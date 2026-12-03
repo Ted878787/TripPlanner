@@ -55,12 +55,13 @@ export interface paths {
         get: operations["getTrip"];
         put?: never;
         post?: never;
-        delete?: never;
+        /** 刪除行程及其每日項目 */
+        delete: operations["deleteTrip"];
         options?: never;
         head?: never;
         /**
          * 更新行程基本資料（樂觀鎖）
-         * @description 只改帶入的欄位；需帶目前 version，版本不符回 409。
+         * @description 只改帶入的欄位。需帶目前 version，版本不符回 409。變更日期區間時保留重疊日期，並拒絕移除仍有景點的日期。
          */
         patch: operations["updateTrip"];
         trace?: never;
@@ -257,15 +258,15 @@ export interface components {
             /** @enum {string} */
             pace?: "relaxed" | "medium" | "packed";
         };
+        /** @description 行程當地時刻，無時區。 */
+        LocalTime: string;
         TripDay: {
             /** Format: uuid */
             id: string;
             /** Format: date */
             date: string;
-            /** Format: time */
-            startTime: string;
-            /** Format: time */
-            endTime: string;
+            startTime: components["schemas"]["LocalTime"];
+            endTime: components["schemas"]["LocalTime"];
             items: components["schemas"]["DayItem"][];
         };
         DayItem: {
@@ -276,10 +277,8 @@ export interface components {
             place: components["schemas"]["PlaceSummary"];
             seq: number;
             locked: boolean;
-            /** Format: time */
-            plannedStart?: string;
-            /** Format: time */
-            plannedEnd?: string;
+            plannedStart?: components["schemas"]["LocalTime"];
+            plannedEnd?: components["schemas"]["LocalTime"];
         };
         PlaceSummary: {
             /** Format: uuid */
@@ -302,10 +301,8 @@ export interface components {
             dayDate?: string;
             position?: number;
             locked?: boolean;
-            /** Format: time */
-            plannedStart?: string;
-            /** Format: time */
-            plannedEnd?: string;
+            plannedStart?: components["schemas"]["LocalTime"];
+            plannedEnd?: components["schemas"]["LocalTime"];
         };
         DayOrder: {
             version: number;
@@ -530,6 +527,32 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
+        };
+    };
+    deleteTrip: {
+        parameters: {
+            query: {
+                version: number;
+            };
+            header?: never;
+            path: {
+                tripId: components["parameters"]["TripId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 已刪除 */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     updateTrip: {
@@ -761,6 +784,7 @@ export interface operations {
                     "application/json": components["schemas"]["Place"][];
                 };
             };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     createPlace: {
@@ -791,7 +815,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             422: components["responses"]["UnprocessableEntity"];
@@ -818,6 +842,7 @@ export interface operations {
                 };
             };
             404: components["responses"]["NotFound"];
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     deletePlace: {
@@ -845,9 +870,10 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
+            422: components["responses"]["UnprocessableEntity"];
         };
     };
     updatePlace: {
@@ -881,7 +907,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Problem"];
+                    "application/problem+json": components["schemas"]["Problem"];
                 };
             };
             422: components["responses"]["UnprocessableEntity"];
